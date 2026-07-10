@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Shift — a research agency that works while you sleep</title>
+<style>
+  :root{
+    --ink:#0A0C11;
+    --ink-2:#10141B;
+    --ink-3:#161C27;
+    --ink-4:#1D2431;
+    --lamp:#F2B45C;
+    --lamp-hot:#FFD79A;
+    --paper:#ECE6D8;
+    --moon:#8B93A6;
+    --moon-dim:#5B6474;
+    --confirmed:#7BE0A0;
+    --refuted:#E8836B;
+    --cyan:#82BBDA;
+    --dream:#9AA0E0;
+    --line:rgba(236,230,216,.10);
+    --line-strong:rgba(236,230,216,.18);
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,"Liberation Mono",monospace;
+    --wrap:1120px;
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--sans);
+    font-size:17px;
+    line-height:1.6;
+    letter-spacing:.005em;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  /* the one warm light source */
+  body::before{
+    content:"";
+    position:fixed;
+    top:-18vh; right:-8vw;
+    width:70vw; height:70vw;
+    max-width:900px; max-height:900px;
+    background:radial-gradient(circle at 60% 40%,rgba(242,180,92,.20),rgba(242,180,92,.06) 38%,transparent 62%);
+    pointer-events:none;
+    z-index:0;
+    filter:blur(6px);
+  }
+
+  a{color:inherit}
+  ::selection{background:rgba(242,180,92,.28);color:var(--lamp-hot)}
+  :focus-visible{outline:2px solid var(--lamp);outline-offset:3px;border-radius:2px}
+
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px;position:relative;z-index:1}
+
+  .mono{font-family:var(--mono)}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--lamp);
+    margin:0 0 18px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .eyebrow::before{content:"§";color:var(--moon-dim);font-family:var(--serif);font-size:15px}
+
+  h2{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(28px,4.4vw,44px);
+    line-height:1.08;
+    letter-spacing:-.01em;
+    margin:0 0 22px;
+    color:var(--paper);
+  }
+  .lede{font-size:clamp(17px,2.1vw,20px);color:var(--moon);max-width:60ch;margin:0}
+
+  /* ---------- Masthead ---------- */
+  .mast{
+    border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:20;
+    background:rgba(10,12,17,.72);
+    backdrop-filter:saturate(140%) blur(10px);
+  }
+  .mast-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;max-width:var(--wrap);margin:0 auto}
+  .wordmark{display:flex;align-items:baseline;gap:12px;text-decoration:none}
+  .wordmark b{
+    font-family:var(--serif);font-weight:600;font-size:20px;letter-spacing:.02em;
+  }
+  .wordmark .glow{color:var(--lamp)}
+  .mast-tag{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--moon-dim);text-transform:uppercase}
+  .clock{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;color:var(--moon)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--confirmed);box-shadow:0 0 0 0 rgba(123,224,160,.6);animation:pulse 2.4s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(123,224,160,.5)}70%{box-shadow:0 0 0 7px rgba(123,224,160,0)}100%{box-shadow:0 0 0 0 rgba(123,224,160,0)}}
+  .mast-cta{display:none}
+
+  .btn{
+    display:inline-block;font-family:var(--mono);font-size:13px;letter-spacing:.06em;
+    text-decoration:none;border-radius:6px;padding:11px 18px;font-weight:600;
+    border:1px solid transparent;cursor:pointer;transition:transform .12s ease,background .18s ease,box-shadow .18s ease;
+  }
+  .btn-primary{background:var(--lamp);color:#241703;box-shadow:0 6px 24px -8px rgba(242,180,92,.55)}
+  .btn-primary:hover{background:var(--lamp-hot);transform:translateY(-1px)}
+  .btn-ghost{background:transparent;color:var(--paper);border-color:var(--line-strong)}
+  .btn-ghost:hover{border-color:var(--lamp);color:var(--lamp-hot)}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:clamp(48px,9vw,104px) 0 clamp(40px,6vw,72px)}
+  .hero-grid{display:grid;grid-template-columns:1fr;gap:clamp(36px,5vw,56px);align-items:start}
+  @media(min-width:900px){.hero-grid{grid-template-columns:1.05fr .95fr}}
+
+  .hero-eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--moon);margin:0 0 26px}
+  .hero-eyebrow b{color:var(--lamp);font-weight:600}
+  .hero h1{
+    font-family:var(--serif);font-weight:600;
+    font-size:clamp(34px,6.2vw,62px);
+    line-height:1.02;letter-spacing:-.015em;margin:0 0 26px;
+  }
+  .hero h1 .muted{color:var(--moon);font-style:italic;font-weight:500}
+  .hero h1 .hit{
+    color:var(--lamp-hot);
+    text-shadow:0 0 40px rgba(242,180,92,.35);
+  }
+  .hero p.lede{margin-bottom:32px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .hero-note{font-family:var(--mono);font-size:11.5px;color:var(--moon-dim);letter-spacing:.04em}
+
+  /* ---------- Night log (signature) ---------- */
+  .log{
+    background:linear-gradient(180deg,var(--ink-2),#0C1017);
+    border:1px solid var(--line-strong);
+    border-radius:12px;
+    box-shadow:0 40px 80px -40px rgba(0,0,0,.8),inset 0 1px 0 rgba(236,230,216,.04);
+    overflow:hidden;
+  }
+  .log-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:12px 16px;border-bottom:1px solid var(--line);
+    font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--moon);
+  }
+  .log-head .lbl{display:flex;align-items:center;gap:9px}
+  .log-viewport{
+    position:relative;height:342px;overflow:hidden;
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 8%,#000 90%,transparent);
+    mask-image:linear-gradient(180deg,transparent,#000 8%,#000 90%,transparent);
+  }
+  .log-scroll{animation:logroll 34s linear infinite;will-change:transform}
+  @keyframes logroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+  .log-viewport:hover .log-scroll{animation-play-state:paused}
+
+  .logline{
+    display:grid;grid-template-columns:64px 78px 1fr;gap:12px;align-items:baseline;
+    padding:8px 16px;font-family:var(--mono);font-size:12.5px;line-height:1.45;
+    border-bottom:1px solid rgba(236,230,216,.045);
+  }
+  .logline .ts{color:var(--moon-dim)}
+  .logline .txt{color:var(--paper);opacity:.9}
+  .logline .txt .cite{color:var(--moon);font-style:normal}
+  .tag{
+    font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+    padding:2px 6px;border-radius:4px;border:1px solid currentColor;
+    white-space:nowrap;text-align:center;font-weight:600;
+  }
+  .t-ingest{color:var(--lamp)}
+  .t-xref{color:var(--cyan)}
+  .t-lab{color:var(--paper);opacity:.85}
+  .t-ok{color:var(--confirmed)}
+  .t-no{color:var(--refuted)}
+  .t-dream{color:var(--dream)}
+  .t-report{color:var(--paper)}
+  .t-shift{color:var(--moon)}
+
+  /* ---------- Section rhythm ---------- */
+  section{padding:clamp(56px,8vw,104px) 0;position:relative}
+  .rule{height:1px;background:var(--line);max-width:var(--wrap);margin:0 auto}
+
+  /* ---------- Surfaces ---------- */
+  .surface{display:grid;grid-template-columns:1fr;gap:26px;align-items:start;padding:clamp(40px,6vw,64px) 0}
+  .surface + .surface{border-top:1px solid var(--line)}
+  @media(min-width:820px){.surface{grid-template-columns:minmax(0,240px) minmax(0,1fr)}}
+  .surface-mark{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--moon)}
+  .surface-mark b{display:block;font-family:var(--serif);font-size:clamp(26px,3.4vw,34px);color:var(--paper);letter-spacing:0;text-transform:none;font-weight:600;margin-top:6px}
+  .surface-mark .no{color:var(--lamp);font-weight:600}
+  .surface-body p{margin:0 0 16px;color:var(--moon);max-width:62ch}
+  .surface-body p strong{color:var(--paper);font-weight:600}
+  .surface-body .say{
+    font-family:var(--mono);font-size:13px;color:var(--lamp-hot);
+    background:var(--ink-2);border:1px solid var(--line);border-left:2px solid var(--lamp);
+    padding:11px 14px;border-radius:0 6px 6px 0;margin:0 0 16px;display:block;
+  }
+
+  /* pull quote */
+  .pull{
+    font-family:var(--serif);font-size:clamp(22px,3.4vw,30px);line-height:1.2;
+    color:var(--lamp-hot);font-weight:600;letter-spacing:-.01em;margin:26px 0 0;max-width:20ch;
+  }
+
+  /* ---------- Product glimpse dashboard ---------- */
+  .glimpse{margin-top:34px}
+  .glimpse-frame{
+    background:var(--ink-2);border:1px solid var(--line-strong);border-radius:12px;
+    box-shadow:0 40px 80px -48px rgba(0,0,0,.85);overflow:hidden;
+  }
+  .glimpse-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:11px 15px;border-bottom:1px solid var(--line);
+    font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--moon);
+  }
+  .glimpse-scroll{overflow-x:auto}
+  .board{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:14px;padding:18px;min-width:600px}
+  .col-head{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--moon);display:flex;align-items:center;gap:7px;margin-bottom:12px}
+  .col-head .cdot{width:6px;height:6px;border-radius:50%}
+  .c-q .cdot{background:var(--moon-dim)}
+  .c-i .cdot{background:var(--lamp)}
+  .c-x .cdot{background:var(--cyan)}
+  .pcard{
+    background:var(--ink-3);border:1px solid var(--line);border-radius:8px;padding:11px 12px;margin-bottom:10px;
+  }
+  .pcard .src{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--lamp);margin-bottom:5px}
+  .c-x .pcard .src{color:var(--cyan)}
+  .c-q .pcard .src{color:var(--moon)}
+  .pcard .ttl{font-size:12.5px;line-height:1.35;color:var(--paper)}
+  .pcard .meta{font-family:var(--mono);font-size:10px;color:var(--moon-dim);margin-top:6px}
+
+  /* verdict flip card */
+  .verdict-wrap{padding:0 18px 20px}
+  .verdict{perspective:1200px}
+  .verdict-inner{
+    position:relative;height:186px;transform-style:preserve-3d;
+    transition:transform 1s cubic-bezier(.6,.02,.1,1);
+  }
+  .verdict.flipped .verdict-inner{transform:rotateX(180deg)}
+  .vface{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:10px;border:1px solid var(--line-strong);padding:15px 16px;
+    display:flex;flex-direction:column;
+  }
+  .vfront{background:linear-gradient(180deg,var(--ink-3),var(--ink-2));color:var(--paper)}
+  .vback{transform:rotateX(180deg);background:linear-gradient(180deg,#0F1A14,#0C1310);border-color:rgba(123,224,160,.3)}
+  .vhead{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--moon);display:flex;justify-content:space-between}
+  .vhyp{font-family:var(--serif);font-size:16px;line-height:1.25;margin:9px 0 0;color:var(--paper)}
+  .vstate{margin-top:auto;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--lamp);display:flex;align-items:center;gap:9px}
+  .vstate .spin{width:11px;height:11px;border-radius:50%;border:2px solid rgba(242,180,92,.3);border-top-color:var(--lamp);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .vback .vtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .stamp{font-family:var(--mono);font-weight:700;letter-spacing:.12em;font-size:15px;color:var(--confirmed);border:1.5px solid var(--confirmed);border-radius:5px;padding:3px 9px}
+  .vback .cap{font-family:var(--mono);font-size:10.5px;color:var(--moon);margin-top:8px;letter-spacing:.02em}
+  .vchart{margin-top:8px}
+  .vchart svg{display:block;width:100%;height:78px}
+  .draw{stroke-dasharray:260;stroke-dashoffset:260}
+  .verdict.flipped .draw{animation:draw 1.2s .55s ease forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .vlegend{display:flex;gap:16px;font-family:var(--mono);font-size:10px;color:var(--moon);margin-top:2px}
+  .vlegend span{display:flex;align-items:center;gap:6px}
+  .vlegend i{width:14px;height:2px;display:inline-block}
+
+  /* ---------- Memory / moat ---------- */
+  .moat-head{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+  .moat-grid{display:grid;grid-template-columns:1fr;gap:22px;margin-top:40px}
+  @media(min-width:820px){.moat-grid{grid-template-columns:1fr 1fr}}
+  .card{
+    background:linear-gradient(180deg,var(--ink-2),#0C1016);
+    border:1px solid var(--line);border-radius:12px;padding:clamp(22px,3vw,30px);
+  }
+  .card h3{font-family:var(--serif);font-weight:600;font-size:23px;margin:0 0 6px;letter-spacing:-.01em}
+  .card .kick{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--lamp);margin:0 0 16px}
+  .card.dream .kick{color:var(--dream)}
+  .card p{color:var(--moon);margin:0 0 14px}
+  .card p strong{color:var(--paper);font-weight:600}
+  .card .pull{font-size:clamp(20px,2.6vw,24px);margin:18px 0 0}
+  .card.dream .pull{color:var(--dream)}
+
+  /* cost trend inline */
+  .trend{display:flex;align-items:flex-end;gap:7px;height:44px;margin:18px 0 4px}
+  .trend b{width:100%;background:linear-gradient(180deg,var(--lamp),rgba(242,180,92,.25));border-radius:3px 3px 0 0;opacity:.9}
+  .trend-cap{font-family:var(--mono);font-size:10.5px;color:var(--moon-dim);letter-spacing:.06em}
+
+  /* ---------- Deliverables ---------- */
+  .deliver-grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:38px}
+  @media(min-width:720px){.deliver-grid{grid-template-columns:1fr 1fr}}
+  .deliver{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:12px}
+  .deliver .ico{width:40px;height:40px;border-radius:9px;background:var(--ink-3);border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;color:var(--lamp)}
+  .deliver h3{font-family:var(--serif);font-weight:600;font-size:20px;margin:0}
+  .deliver p{color:var(--moon);margin:0}
+  .waveform{display:flex;align-items:center;gap:3px;height:24px;margin-top:4px}
+  .waveform b{width:3px;background:var(--lamp);border-radius:2px;opacity:.75;animation:wave 1.3s ease-in-out infinite}
+  @keyframes wave{0%,100%{height:20%}50%{height:100%}}
+
+  /* ---------- Pricing ---------- */
+  .price-grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:40px}
+  @media(min-width:760px){.price-grid{grid-template-columns:repeat(3,1fr)}}
+  .tier{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:26px;display:flex;flex-direction:column}
+  .tier.feature{border-color:rgba(242,180,92,.4);background:linear-gradient(180deg,rgba(242,180,92,.06),var(--ink-2));box-shadow:0 30px 70px -44px rgba(242,180,92,.4)}
+  .tier .tname{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--moon);display:flex;justify-content:space-between;align-items:center}
+  .tier.feature .tname{color:var(--lamp)}
+  .badge{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:#241703;background:var(--lamp);padding:2px 7px;border-radius:20px;font-weight:700}
+  .price{font-family:var(--serif);font-size:40px;font-weight:600;margin:16px 0 2px;letter-spacing:-.01em}
+  .price small{font-family:var(--mono);font-size:13px;font-weight:400;color:var(--moon);letter-spacing:.02em}
+  .tier p{color:var(--moon);font-size:15px;margin:8px 0 22px;flex:1}
+  .tier .btn{width:100%;text-align:center}
+  .checkout-note{font-family:var(--mono);font-size:11.5px;color:var(--moon-dim);letter-spacing:.05em;text-align:center;margin-top:22px}
+
+  /* ---------- Footer ---------- */
+  footer{border-top:1px solid var(--line);padding:48px 0 56px;position:relative;z-index:1}
+  .stack{display:flex;flex-wrap:wrap;gap:10px 22px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--moon);text-transform:uppercase;align-items:center}
+  .stack .sep{color:var(--moon-dim)}
+  .stack b{color:var(--lamp);font-weight:600}
+  .foot-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin-top:26px;padding-top:22px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11.5px;color:var(--moon-dim);letter-spacing:.04em}
+  .foot-bottom a{color:var(--lamp);text-decoration:none}
+  .foot-bottom a:hover{color:var(--lamp-hot);text-decoration:underline}
+
+  @media(min-width:640px){.mast-cta{display:inline-block}}
+
+  @media(prefers-reduced-motion:reduce){
+    .log-scroll{animation:none}
+    .log-viewport{overflow-y:auto}
+    .verdict-inner{transition:none}
+    .draw{stroke-dashoffset:0;animation:none}
+    .dot,.spin,.waveform b,.vstate .spin{animation:none}
+    .verdict.flipped .draw{animation:none}
+  }
+</style>
+
+<header class="mast">
+  <div class="mast-in">
+    <a class="wordmark" href="#top">
+      <b>NIGHT<span class="glow"> SHIFT</span></b>
+      <span class="mast-tag">Research Agency</span>
+    </a>
+    <span class="clock"><span class="dot" aria-hidden="true"></span>ON SHIFT · 03:14 PST</span>
+    <a class="mast-tag" href="roadmap.html" style="text-decoration:none;color:var(--lamp)">The Plan →</a>
+    <a class="btn btn-primary mast-cta" href="#pricing">Hire the Night Shift</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="hero-eyebrow">Shift no. 0007 &nbsp;·&nbsp; <b>staffed by AI agents</b> &nbsp;·&nbsp; built on Hermes</p>
+        <h1>
+          The meme is that you have to be <span class="muted">unemployed</span> to keep up with AI research.
+          <br><span class="hit">So I hired someone with no other job.</span>
+        </h1>
+        <p class="lede">
+          Night Shift is an always-on research agency. You hire it like a contractor on retainer.
+          It reads the papers, runs the experiments, and leaves a report on your desk by morning —
+          while you sleep.
+        </p>
+        <div class="hero-actions" style="margin-top:32px">
+          <a class="btn btn-primary" href="#pricing">Hire the Night Shift</a>
+          <a class="btn btn-ghost" href="#lab">See a night's work</a>
+        </div>
+        <p class="hero-note" style="margin-top:18px">No standups. No PTO. Clocks in at midnight.</p>
+      </div>
+
+      <!-- signature: live night log -->
+      <div class="log" aria-label="Live night log of agency activity">
+        <div class="log-head">
+          <span class="lbl"><span class="dot" aria-hidden="true"></span>Night Log · live</span>
+          <span>retainer #0007</span>
+        </div>
+        <div class="log-viewport">
+          <div class="log-scroll">
+            <!-- block A -->
+            <div class="logline"><span class="ts">02:03:11</span><span class="tag t-shift">Shift</span><span class="txt">Shift opened. Loading memory from 6 prior engagements.</span></div>
+            <div class="logline"><span class="ts">02:07:44</span><span class="tag t-ingest">Ingest</span><span class="txt">Goal Re-statement Reduces Agent Drift <span class="cite">— arXiv:2506.14201</span></span></div>
+            <div class="logline"><span class="ts">02:12:09</span><span class="tag t-ingest">Ingest</span><span class="txt">Persistent memory for long-horizon agents <span class="cite">— Nous Research blog</span></span></div>
+            <div class="logline"><span class="ts">02:19:02</span><span class="tag t-xref">X-ref</span><span class="txt">Linked 3 sources → 1 hypothesis candidate.</span></div>
+            <div class="logline"><span class="ts">02:33:50</span><span class="tag t-ingest">Ingest</span><span class="txt">Why does my agent die after 40 turns? <span class="cite">— HN thread, 214 pts</span></span></div>
+            <div class="logline"><span class="ts">02:41:38</span><span class="tag t-lab">Lab</span><span class="txt">Sandbox spun up · running <span class="cite">drift-experiment.py</span></span></div>
+            <div class="logline"><span class="ts">03:02:55</span><span class="tag t-lab">Lab</span><span class="txt">Result in: agent drift −38% with re-statement.</span></div>
+            <div class="logline"><span class="ts">03:03:10</span><span class="tag t-ok">Verdict</span><span class="txt">CONFIRMED. Chart attached to card.</span></div>
+            <div class="logline"><span class="ts">03:28:19</span><span class="tag t-dream">Dream</span><span class="txt">Connection: RAG eviction ↔ memory decay. Flagged to test.</span></div>
+            <div class="logline"><span class="ts">04:11:02</span><span class="tag t-lab">Lab</span><span class="txt">Sandbox · testing eviction-order hypothesis.</span></div>
+            <div class="logline"><span class="ts">04:39:47</span><span class="tag t-no">Verdict</span><span class="txt">REFUTED. Effect within noise. Logged, not asserted.</span></div>
+            <div class="logline"><span class="ts">05:52:30</span><span class="tag t-xref">X-ref</span><span class="txt">Repo scan: your sales-agent dies on token overflow, line 212.</span></div>
+            <div class="logline"><span class="ts">06:45:00</span><span class="tag t-report">Report</span><span class="txt">Morning edition compiled · 4 findings, 2 verified.</span></div>
+            <div class="logline"><span class="ts">06:45:02</span><span class="tag t-report">Podcast</span><span class="txt">Two-voice cut rendered · 4m 12s.</span></div>
+            <!-- block B (duplicate for seamless loop) -->
+            <div class="logline"><span class="ts">02:03:11</span><span class="tag t-shift">Shift</span><span class="txt">Shift opened. Loading memory from 6 prior engagements.</span></div>
+            <div class="logline"><span class="ts">02:07:44</span><span class="tag t-ingest">Ingest</span><span class="txt">Goal Re-statement Reduces Agent Drift <span class="cite">— arXiv:2506.14201</span></span></div>
+            <div class="logline"><span class="ts">02:12:09</span><span class="tag t-ingest">Ingest</span><span class="txt">Persistent memory for long-horizon agents <span class="cite">— Nous Research blog</span></span></div>
+            <div class="logline"><span class="ts">02:19:02</span><span class="tag t-xref">X-ref</span><span class="txt">Linked 3 sources → 1 hypothesis candidate.</span></div>
+            <div class="logline"><span class="ts">02:33:50</span><span class="tag t-ingest">Ingest</span><span class="txt">Why does my agent die after 40 turns? <span class="cite">— HN thread, 214 pts</span></span></div>
+            <div class="logline"><span class="ts">02:41:38</span><span class="tag t-lab">Lab</span><span class="txt">Sandbox spun up · running <span class="cite">drift-experiment.py</span></span></div>
+            <div class="logline"><span class="ts">03:02:55</span><span class="tag t-lab">Lab</span><span class="txt">Result in: agent drift −38% with re-statement.</span></div>
+            <div class="logline"><span class="ts">03:03:10</span><span class="tag t-ok">Verdict</span><span class="txt">CONFIRMED. Chart attached to card.</span></div>
+            <div class="logline"><span class="ts">03:28:19</span><span class="tag t-dream">Dream</span><span class="txt">Connection: RAG eviction ↔ memory decay. Flagged to test.</span></div>
+            <div class="logline"><span class="ts">04:11:02</span><span class="tag t-lab">Lab</span><span class="txt">Sandbox · testing eviction-order hypothesis.</span></div>
+            <div class="logline"><span class="ts">04:39:47</span><span class="tag t-no">Verdict</span><span class="txt">REFUTED. Effect within noise. Logged, not asserted.</span></div>
+            <div class="logline"><span class="ts">05:52:30</span><span class="tag t-xref">X-ref</span><span class="txt">Repo scan: your sales-agent dies on token overflow, line 212.</span></div>
+            <div class="logline"><span class="ts">06:45:00</span><span class="tag t-report">Report</span><span class="txt">Morning edition compiled · 4 findings, 2 verified.</span></div>
+            <div class="logline"><span class="ts">06:45:02</span><span class="tag t-report">Podcast</span><span class="txt">Two-voice cut rendered · 4m 12s.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- ===================== SURFACES ===================== -->
+  <section id="surfaces">
+    <div class="wrap">
+      <p class="eyebrow">The workspace</p>
+      <h2>Three surfaces. One night's work.</h2>
+      <p class="lede">You hand off at the Desk. It files everything in the Library. Then it goes into the Lab and proves what's real.</p>
+
+      <div class="surface">
+        <div class="surface-mark"><span class="no">01</span> · Intake<b>The Desk</b></div>
+        <div class="surface-body">
+          <p>Tell it what to research in plain language. Or point it at a repo and let it read the code first.</p>
+          <span class="say">"How do I make my agents run longer?"</span>
+          <span class="say">"Here's my sales agent — figure out why it dies, then research fixes."</span>
+          <p>Built for talking, not just typing. Dictate the whole brief with Wispr Flow and get back to your day.</p>
+        </div>
+      </div>
+
+      <div class="surface">
+        <div class="surface-mark"><span class="no">02</span> · Evidence<b>The Library</b></div>
+        <div class="surface-body">
+          <p>Everything it finds lands here as a <strong>cited card</strong> — arXiv papers, lab blog posts, HN threads. Nothing floats free of its source.</p>
+          <p>Watch each card move through the pipeline: <strong>queued → ingesting → cross-referenced.</strong> Every card links straight back to where it came from, so you can check its work.</p>
+        </div>
+      </div>
+
+      <div class="surface" id="lab">
+        <div class="surface-mark"><span class="no">03</span> · Proof<b>The Lab</b></div>
+        <div class="surface-body">
+          <p>Here's the difference. The agency doesn't just read — it <strong>forms a hypothesis and tests it</strong>, spinning up a disposable cloud sandbox to run the real experiment.</p>
+          <p>A paper claims goal re-statement cuts agent drift? It runs the drift experiment. The verdict card flips <strong>CONFIRMED</strong> or <strong>REFUTED</strong>, chart attached.</p>
+          <p class="pull">Everyone summarizes. Nobody runs the experiment.</p>
+
+          <!-- product glimpse -->
+          <div class="glimpse">
+            <div class="glimpse-frame">
+              <div class="glimpse-bar"><span>The Lab · retainer #0007</span><span>2 running · 1 verified</span></div>
+              <div class="glimpse-scroll">
+                <div class="board">
+                  <div class="c-q">
+                    <div class="col-head"><span class="cdot"></span>Queued</div>
+                    <div class="pcard"><div class="src">arXiv</div><div class="ttl">Memory decay in long-context agents</div><div class="meta">2506.09912 · waiting</div></div>
+                    <div class="pcard"><div class="src">HN</div><div class="ttl">Agents that die after 40 turns</div><div class="meta">214 pts · waiting</div></div>
+                  </div>
+                  <div class="c-i">
+                    <div class="col-head"><span class="cdot"></span>Ingesting</div>
+                    <div class="pcard"><div class="src">Nous Research</div><div class="ttl">Persistent memory for agents</div><div class="meta">parsing · 63%</div></div>
+                  </div>
+                  <div class="c-x">
+                    <div class="col-head"><span class="cdot"></span>Cross-referenced</div>
+                    <div class="pcard"><div class="src">arXiv</div><div class="ttl">Goal Re-statement Reduces Drift</div><div class="meta">linked to 3 sources</div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="verdict-wrap">
+                <div class="verdict" id="verdict">
+                  <div class="verdict-inner">
+                    <div class="vface vfront">
+                      <div class="vhead"><span>Hypothesis · H-04</span><span>drift-experiment.py</span></div>
+                      <p class="vhyp">Re-stating the goal every 10 turns reduces agent drift.</p>
+                      <div class="vstate"><span class="spin" aria-hidden="true"></span>Running in sandbox…</div>
+                    </div>
+                    <div class="vface vback">
+                      <div class="vtop">
+                        <span class="stamp">CONFIRMED</span>
+                        <span style="font-family:var(--mono);font-size:10.5px;color:var(--moon)">−38% drift</span>
+                      </div>
+                      <div class="vchart" aria-hidden="true">
+                        <svg viewBox="0 0 300 78" preserveAspectRatio="none" role="img">
+                          <line x1="0" y1="76" x2="300" y2="76" stroke="rgba(236,230,216,.15)" stroke-width="1"/>
+                          <line x1="0" y1="40" x2="300" y2="40" stroke="rgba(236,230,216,.07)" stroke-width="1"/>
+                          <polyline class="draw" points="4,58 60,50 120,40 180,30 240,20 296,10" fill="none" stroke="var(--refuted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                          <polyline class="draw" points="4,58 60,56 120,55 180,52 240,52 296,50" fill="none" stroke="var(--confirmed)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </div>
+                      <div class="vlegend"><span><i style="background:var(--refuted)"></i>control</span><span><i style="background:var(--confirmed)"></i>re-statement</span><span style="margin-left:auto">drift over turns →</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- ===================== MEMORY / MOAT ===================== -->
+  <section id="memory">
+    <div class="moat-head">
+      <p class="eyebrow">Why it compounds</p>
+      <h2>The longer it works for you, the less it costs.</h2>
+      <p class="lede">A contractor who forgets everything each morning isn't a contractor. Night Shift is built on Hermes' persistent memory — so it accrues.</p>
+    </div>
+    <div class="wrap">
+      <div class="moat-grid">
+        <div class="card">
+          <p class="kick">A researcher on retainer</p>
+          <h3>It remembers your field.</h3>
+          <p>Your projects, your codebase, what it already read last week — all of it carries over. <strong>Day one it's a stranger. By day five it knows your field.</strong></p>
+          <p>So your second engagement is cheaper than your first. It isn't starting from zero every night; it's building on what it already proved.</p>
+          <div class="trend" aria-hidden="true">
+            <b style="height:100%"></b><b style="height:74%"></b><b style="height:58%"></b><b style="height:47%"></b><b style="height:39%"></b><b style="height:34%"></b><b style="height:30%"></b>
+          </div>
+          <p class="trend-cap">Cost per engagement · nights 1 → 7</p>
+        </div>
+        <div class="card dream">
+          <p class="kick">It dreams</p>
+          <h3>Overnight, it connects the dots.</h3>
+          <p>Idle cycles cross-reference the whole Library and surface links no single reading pass would catch. Those become <strong>hypothesis candidates.</strong></p>
+          <p class="pull">Dreams propose. Experiments dispose.</p>
+          <p style="margin-top:16px">A candidate is never asserted as a finding. It goes to the Lab and gets tested — confirmed, refuted, or logged as noise.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- ===================== DELIVERABLES ===================== -->
+  <section id="deliverables">
+    <div class="wrap">
+      <p class="eyebrow">By the time you're up</p>
+      <h2>The shift ends with a briefing.</h2>
+      <p class="lede">Not a dump of tabs. A written report of what it found and what it verified — waiting when you wake up.</p>
+      <div class="deliver-grid">
+        <div class="deliver">
+          <div class="ico" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3.5" y="2" width="13" height="16" rx="1.5" stroke="currentColor" stroke-width="1.4"/><line x1="6" y1="6.5" x2="14" y2="6.5" stroke="currentColor" stroke-width="1.4"/><line x1="6" y1="10" x2="14" y2="10" stroke="currentColor" stroke-width="1.4"/><line x1="6" y1="13.5" x2="11" y2="13.5" stroke="currentColor" stroke-width="1.4"/></svg>
+          </div>
+          <h3>The morning report</h3>
+          <p>A written deep-dive in your inbox every morning — findings, verdicts, and the citations behind them. Skimmable in five minutes, sourced all the way down.</p>
+        </div>
+        <div class="deliver">
+          <div class="ico" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="7.5" y="2.5" width="5" height="10" rx="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0" stroke="currentColor" stroke-width="1.4"/><line x1="10" y1="15" x2="10" y2="17.5" stroke="currentColor" stroke-width="1.4"/></svg>
+          </div>
+          <h3>The podcast edition</h3>
+          <p>Prefer it in your ears? Add a two-voice audio cut of the same report, rendered with ElevenLabs voices — two researchers talking through the night's findings on your commute.</p>
+          <div class="waveform" aria-hidden="true">
+            <b style="animation-delay:0s"></b><b style="animation-delay:.1s"></b><b style="animation-delay:.2s"></b><b style="animation-delay:.35s"></b><b style="animation-delay:.15s"></b><b style="animation-delay:.28s"></b><b style="animation-delay:.05s"></b><b style="animation-delay:.4s"></b><b style="animation-delay:.22s"></b><b style="animation-delay:.12s"></b><b style="animation-delay:.32s"></b><b style="animation-delay:.18s"></b>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- ===================== PRICING ===================== -->
+  <section id="pricing">
+    <div class="wrap">
+      <p class="eyebrow">Terms of engagement</p>
+      <h2>Put it on retainer.</h2>
+      <p class="lede">Hire the shift by the month, or bring it in for a single job. Cancel a retainer whenever — it keeps your memory warm for 30 days in case you come back.</p>
+
+      <div class="price-grid">
+        <div class="tier feature">
+          <div class="tname">Retainer <span class="badge">The standing shift</span></div>
+          <div class="price">$29<small>/mo</small></div>
+          <p>Nightly research and a morning report, every day. Persistent memory that compounds — the moat, and the reason it gets cheaper the longer you keep it.</p>
+          <a class="btn btn-primary" href="#pricing">Hire the Night Shift</a>
+        </div>
+        <div class="tier">
+          <div class="tname">Reports</div>
+          <div class="price">$5<small>/ deep-dive</small></div>
+          <p>A single one-off investigation. No retainer, no commitment — hand it one question and get a sourced, experiment-backed report back.</p>
+          <a class="btn btn-ghost" href="#pricing">Order a report</a>
+        </div>
+        <div class="tier">
+          <div class="tname">Podcast add-on</div>
+          <div class="price">+$2<small>/mo</small></div>
+          <p>Bolt the two-voice audio edition onto any retainer. Every morning report, rendered for your ears with ElevenLabs voices.</p>
+          <a class="btn btn-ghost" href="#pricing">Add the podcast</a>
+        </div>
+      </div>
+      <p class="checkout-note">Checkout via Dodo Payments · cancel anytime</p>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer>
+    <div class="wrap">
+      <div class="stack">
+        <span>Built on <b>Hermes</b></span><span class="sep">·</span>
+        <span>GPT-5.6</span><span class="sep">·</span>
+        <span>Convex</span><span class="sep">·</span>
+        <span>Cloudflare</span><span class="sep">·</span>
+        <span>Linkup</span><span class="sep">·</span>
+        <span>ElevenLabs</span><span class="sep">·</span>
+        <span>Dodo Payments</span>
+      </div>
+      <div class="foot-bottom">
+        <span>Built at the World's Largest Hermes Buildathon · San Francisco 2026</span>
+        <span>By Frank Walsh · <a href="https://frankwalsh.tech">frankwalsh.tech</a></span>
+      </div>
+    </div>
+  </footer>
+
+</main>
+
+<script>
+  (function(){
+    var v = document.getElementById('verdict');
+    if(!v) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce){ v.classList.add('flipped'); return; }
+    if(!('IntersectionObserver' in window)){ v.classList.add('flipped'); return; }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          setTimeout(function(){ v.classList.add('flipped'); }, 650);
+          io.disconnect();
+        }
+      });
+    }, { threshold: 0.55 });
+    io.observe(v);
+  })();
+</script>
+
+</html>

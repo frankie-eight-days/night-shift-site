@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Shift — The Plan</title>
+<style>
+  :root{
+    --ink:#0A0C11;
+    --ink-2:#10141B;
+    --ink-3:#161C27;
+    --ink-4:#1D2431;
+    --lamp:#F2B45C;
+    --lamp-hot:#FFD79A;
+    --paper:#ECE6D8;
+    --moon:#8B93A6;
+    --moon-dim:#5B6474;
+    --confirmed:#7BE0A0;
+    --refuted:#E8836B;
+    --cyan:#82BBDA;
+    --dream:#9AA0E0;
+    --line:rgba(236,230,216,.10);
+    --line-strong:rgba(236,230,216,.18);
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,"Liberation Mono",monospace;
+    --wrap:1120px;
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--sans);
+    font-size:17px;
+    line-height:1.6;
+    letter-spacing:.005em;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  /* the one warm light source */
+  body::before{
+    content:"";
+    position:fixed;
+    top:-18vh; right:-8vw;
+    width:70vw; height:70vw;
+    max-width:900px; max-height:900px;
+    background:radial-gradient(circle at 60% 40%,rgba(242,180,92,.20),rgba(242,180,92,.06) 38%,transparent 62%);
+    pointer-events:none;
+    z-index:0;
+    filter:blur(6px);
+  }
+
+  a{color:inherit}
+  ::selection{background:rgba(242,180,92,.28);color:var(--lamp-hot)}
+  :focus-visible{outline:2px solid var(--lamp);outline-offset:3px;border-radius:2px}
+
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px;position:relative;z-index:1}
+
+  .mono{font-family:var(--mono)}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--lamp);
+    margin:0 0 18px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .eyebrow::before{content:"§";color:var(--moon-dim);font-family:var(--serif);font-size:15px}
+
+  h2{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(28px,4.4vw,44px);
+    line-height:1.08;
+    letter-spacing:-.01em;
+    margin:0 0 22px;
+    color:var(--paper);
+  }
+  .lede{font-size:clamp(17px,2.1vw,20px);color:var(--moon);max-width:62ch;margin:0}
+
+  /* ---------- Masthead + nav ---------- */
+  .mast{
+    border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:20;
+    background:rgba(10,12,17,.72);
+    backdrop-filter:saturate(140%) blur(10px);
+  }
+  .mast-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;max-width:var(--wrap);margin:0 auto}
+  .wordmark{display:flex;align-items:baseline;gap:12px;text-decoration:none}
+  .wordmark b{font-family:var(--serif);font-weight:600;font-size:20px;letter-spacing:.02em}
+  .wordmark .glow{color:var(--lamp)}
+  .mast-tag{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--moon-dim);text-transform:uppercase}
+  .mast-right{display:flex;align-items:center;gap:20px}
+  .mast-nav{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--moon);text-decoration:none;transition:color .16s ease;
+  }
+  .mast-nav:hover{color:var(--lamp-hot)}
+  .mast-nav .arw{color:var(--moon-dim)}
+  .clock{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;color:var(--moon)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--confirmed);box-shadow:0 0 0 0 rgba(123,224,160,.6);animation:pulse 2.4s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(123,224,160,.5)}70%{box-shadow:0 0 0 7px rgba(123,224,160,0)}100%{box-shadow:0 0 0 0 rgba(123,224,160,0)}}
+  .clock-tag{display:none}
+  @media(min-width:720px){.clock-tag{display:inline}}
+
+  /* ---------- Section rhythm ---------- */
+  section{padding:clamp(56px,8vw,100px) 0;position:relative}
+  .rule{height:1px;background:var(--line);max-width:var(--wrap);margin:0 auto}
+
+  /* ---------- Hero / the pinned schedule ---------- */
+  .hero{padding:clamp(46px,8vw,92px) 0 clamp(30px,4vw,44px)}
+  .hero-eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--moon);margin:0 0 24px}
+  .hero-eyebrow b{color:var(--lamp);font-weight:600}
+  .hero h1{
+    font-family:var(--serif);font-weight:600;
+    font-size:clamp(32px,5.6vw,56px);
+    line-height:1.04;letter-spacing:-.015em;margin:0 0 24px;max-width:18ch;
+  }
+  .hero h1 .hit{color:var(--lamp-hot);text-shadow:0 0 40px rgba(242,180,92,.35)}
+  .hero p.lede{margin-bottom:0}
+
+  /* the one rule callout */
+  .rule-card{
+    margin-top:38px;
+    background:linear-gradient(180deg,rgba(242,180,92,.06),var(--ink-2));
+    border:1px solid rgba(242,180,92,.4);
+    border-left:3px solid var(--lamp);
+    border-radius:0 12px 12px 0;
+    padding:clamp(20px,3vw,28px);
+    box-shadow:0 30px 70px -48px rgba(242,180,92,.4);
+  }
+  .rule-card .kick{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--lamp);margin:0 0 12px}
+  .rule-card .rule-txt{font-family:var(--serif);font-size:clamp(19px,2.6vw,24px);line-height:1.28;color:var(--lamp-hot);font-weight:600;margin:0;max-width:34ch}
+  .rule-card p.sub{color:var(--moon);margin:16px 0 0;max-width:62ch}
+  .rule-card p.sub strong{color:var(--paper);font-weight:600}
+
+  /* ---------- The org chart / Convex bus ---------- */
+  .chart-scroll{overflow-x:auto;margin-top:40px;padding-bottom:6px}
+  .orgchart{min-width:640px;display:flex;flex-direction:column;align-items:stretch}
+
+  .node{
+    background:var(--ink-3);border:1px solid var(--line-strong);border-radius:10px;
+    padding:14px 16px;
+  }
+  .node .wsn{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--moon-dim)}
+  .node .nm{font-family:var(--serif);font-weight:600;font-size:19px;margin:2px 0 0}
+  .node .role{font-family:var(--mono);font-size:11px;color:var(--moon);letter-spacing:.03em;margin-top:6px}
+
+  /* Stage sits on top as the surface */
+  .node.stage{border-color:rgba(242,180,92,.45);background:linear-gradient(180deg,rgba(242,180,92,.06),var(--ink-3));max-width:520px;margin:0 auto;text-align:center}
+  .node.stage .nm{color:var(--lamp-hot)}
+
+  /* connector wires */
+  .wire{width:2px;margin:0 auto;background:linear-gradient(180deg,var(--line-strong),var(--lamp));position:relative}
+  .wire.bi{height:34px}
+  .wire.bi::before,.wire.bi::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border-left:5px solid transparent;border-right:5px solid transparent}
+  .wire.bi::before{top:-1px;border-bottom:6px solid var(--line-strong)}
+  .wire.bi::after{bottom:-1px;border-top:6px solid var(--lamp)}
+
+  /* the bus spine */
+  .bus{
+    background:linear-gradient(180deg,rgba(242,180,92,.05),var(--ink-2));
+    border:1px solid rgba(242,180,92,.35);border-radius:10px;
+    padding:16px 18px;box-shadow:inset 0 0 40px -20px rgba(242,180,92,.4);
+  }
+  .bus-label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--lamp);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+  .bus-label b{color:var(--paper);font-weight:600}
+  .bus-label .schema{color:var(--moon);text-transform:none;letter-spacing:.02em;font-size:11px}
+  .bus-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .chip{
+    font-family:var(--mono);font-size:11px;letter-spacing:.02em;
+    padding:3px 8px;border-radius:5px;border:1px solid var(--line-strong);
+    background:var(--ink);color:var(--paper);white-space:nowrap;
+  }
+  .bus-chips .chip{border-color:rgba(242,180,92,.28);color:var(--lamp)}
+
+  /* the four feeder lanes */
+  .lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:0}
+  .lane{position:relative;padding-top:34px}
+  .lane::before{
+    content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:2px;height:26px;background:linear-gradient(180deg,var(--lane,var(--lamp)),var(--line-strong));
+  }
+  .lane::after{
+    content:"";position:absolute;top:24px;left:50%;transform:translateX(-50%);
+    border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:6px solid var(--lane,var(--lamp));
+  }
+  .lane .card2{
+    background:var(--ink-3);border:1px solid var(--line);border-top:2px solid var(--lane,var(--lamp));
+    border-radius:8px;padding:13px 14px;height:100%;
+  }
+  .lane .wsn{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--lane,var(--lamp))}
+  .lane .nm{font-family:var(--serif);font-weight:600;font-size:17px;margin:2px 0 10px;color:var(--paper)}
+  .lane .io{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--moon-dim);margin:8px 0 4px}
+  .lane .row{display:flex;flex-wrap:wrap;gap:5px}
+  .lane .chip{font-size:10px;padding:2px 6px}
+  .lane .chip.w{border-color:var(--lane,var(--lamp));color:var(--lane,var(--lamp))}
+  .lane .chip.r{border-color:var(--line-strong);color:var(--moon)}
+  .lane.lib{--lane:var(--cyan)}
+  .lane.brain{--lane:var(--dream)}
+  .lane.lab{--lane:var(--confirmed)}
+  .lane.biz{--lane:var(--moon)}
+
+  .chart-cap{font-family:var(--mono);font-size:11.5px;color:var(--moon-dim);letter-spacing:.03em;margin:18px 0 0;text-align:center}
+  .chart-cap b{color:var(--lamp)}
+
+  @media(max-width:680px){
+    .lanes{grid-template-columns:1fr 1fr}
+  }
+
+  /* ---------- Staging timeline ---------- */
+  .timeline{margin-top:44px;position:relative;padding-left:8px}
+  .timeline::before{
+    content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;
+    background:linear-gradient(180deg,var(--lamp),var(--line-strong) 60%,var(--line));
+  }
+  .phase{position:relative;padding:0 0 clamp(30px,4vw,44px) clamp(30px,5vw,52px)}
+  .phase:last-child{padding-bottom:0}
+  .phase .pin{
+    position:absolute;left:0;top:4px;transform:translateX(-45%);
+    width:16px;height:16px;border-radius:50%;background:var(--ink);
+    border:2px solid var(--lamp);z-index:2;
+  }
+  .phase .pmark{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--lamp);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
+  .phase .pmark .date{color:var(--moon);letter-spacing:.06em}
+  .phase .pmark .now{color:var(--ink);background:var(--confirmed);border-radius:20px;padding:2px 9px;font-weight:700;letter-spacing:.1em;font-size:10px}
+  .phase h3{font-family:var(--serif);font-weight:600;font-size:clamp(21px,3vw,27px);margin:8px 0 10px;letter-spacing:-.01em}
+  .phase p{color:var(--moon);margin:0 0 12px;max-width:64ch}
+  .phase p strong{color:var(--paper);font-weight:600}
+  .phase ul{margin:0 0 4px;padding-left:0;list-style:none}
+  .phase ul li{color:var(--moon);margin:0 0 9px;padding-left:22px;position:relative;max-width:64ch}
+  .phase ul li::before{content:"›";position:absolute;left:4px;color:var(--lamp);font-family:var(--mono)}
+  .phase ul li strong{color:var(--paper);font-weight:600}
+
+  /* P0 gate treatment */
+  .phase.gate .pin{border-color:var(--confirmed);box-shadow:0 0 0 4px rgba(123,224,160,.14)}
+  .gate-box{
+    margin:14px 0 4px;background:linear-gradient(180deg,#0F1A14,#0C1310);
+    border:1px solid rgba(123,224,160,.32);border-radius:10px;padding:16px 18px;
+  }
+  .gate-box .glabel{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--confirmed);display:flex;align-items:center;gap:9px;margin:0 0 10px}
+  .gate-box .glabel .diamond{width:9px;height:9px;background:var(--confirmed);transform:rotate(45deg)}
+  .gate-box p{margin:0 0 12px}
+  .gate-box .branches{display:grid;grid-template-columns:1fr;gap:10px;margin-top:4px}
+  @media(min-width:620px){.gate-box .branches{grid-template-columns:1fr 1fr}}
+  .branch{border:1px solid var(--line);border-radius:8px;padding:11px 13px;background:var(--ink-2)}
+  .branch .bh{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 5px}
+  .branch.pass .bh{color:var(--confirmed)}
+  .branch.fail .bh{color:var(--lamp)}
+  .branch p{font-size:14px;color:var(--moon);margin:0}
+  .branch p strong{color:var(--paper)}
+
+  /* P3 emphasis */
+  .phase.camp .pin{border-color:var(--dream);box-shadow:0 0 0 4px rgba(154,160,224,.14)}
+  .phase.camp{
+    background:linear-gradient(180deg,rgba(154,160,224,.05),transparent 70%);
+    border-radius:12px;margin-left:-6px;padding-left:calc(clamp(30px,5vw,52px) + 6px);padding-right:14px;
+  }
+  .phase.camp .pmark{color:var(--dream)}
+  .phase.camp ul li::before{color:var(--dream)}
+  .camp-badge{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);background:var(--dream);border-radius:20px;padding:2px 9px;font-weight:700}
+
+  /* ---------- Schema pinout ---------- */
+  .table-scroll{overflow-x:auto;margin-top:40px;border:1px solid var(--line-strong);border-radius:12px;background:var(--ink-2)}
+  table.pinout{border-collapse:collapse;width:100%;min-width:720px;font-family:var(--mono);font-size:12.5px}
+  table.pinout thead th{
+    text-align:left;padding:13px 16px;border-bottom:1px solid var(--line-strong);
+    font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--moon);font-weight:600;white-space:nowrap;
+  }
+  table.pinout td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--moon);line-height:1.5}
+  table.pinout tr:last-child td{border-bottom:none}
+  table.pinout tbody tr:hover td{background:rgba(236,230,216,.02)}
+  table.pinout td.tname{color:var(--lamp);white-space:nowrap;font-weight:600}
+  table.pinout td.w{color:var(--paper);white-space:nowrap}
+  table.pinout td.r{color:var(--cyan);white-space:nowrap}
+  table.pinout td.p{color:var(--moon);font-family:var(--sans);font-size:14px;min-width:240px}
+  .schema-cap{font-family:var(--mono);font-size:11.5px;color:var(--moon-dim);letter-spacing:.03em;margin:16px 0 0}
+
+  /* ---------- Integration order ---------- */
+  .joins{margin-top:40px;display:grid;grid-template-columns:1fr;gap:14px;counter-reset:jn}
+  .join{
+    display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;
+    background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:18px 20px;
+  }
+  .join .num{
+    font-family:var(--serif);font-weight:600;font-size:26px;color:var(--lamp);
+    width:44px;height:44px;border-radius:10px;border:1px solid var(--line-strong);background:var(--ink-3);
+    display:flex;align-items:center;justify-content:center;line-height:1;
+  }
+  .join h4{font-family:var(--serif);font-weight:600;font-size:19px;margin:0 0 6px;letter-spacing:-.005em;display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+  .join h4 .when{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--lamp);border:1px solid var(--line-strong);border-radius:20px;padding:2px 9px;font-weight:400}
+  .join p{color:var(--moon);margin:0;max-width:62ch}
+  .join p strong{color:var(--paper);font-weight:600}
+  .join.risk h4 .when{color:var(--refuted);border-color:rgba(232,131,107,.4)}
+
+  /* ---------- Footer ---------- */
+  footer{border-top:1px solid var(--line);padding:48px 0 56px;position:relative;z-index:1}
+  .stack{display:flex;flex-wrap:wrap;gap:10px 22px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--moon);text-transform:uppercase;align-items:center}
+  .stack .sep{color:var(--moon-dim)}
+  .stack b{color:var(--lamp);font-weight:600}
+  .foot-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin-top:26px;padding-top:22px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11.5px;color:var(--moon-dim);letter-spacing:.04em}
+  .foot-bottom a{color:var(--lamp);text-decoration:none}
+  .foot-bottom a:hover{color:var(--lamp-hot);text-decoration:underline}
+
+  @media(prefers-reduced-motion:reduce){
+    .dot{animation:none}
+  }
+</style>
+
+<header class="mast">
+  <div class="mast-in">
+    <a class="wordmark" href="index.html">
+      <b>NIGHT<span class="glow"> SHIFT</span></b>
+      <span class="mast-tag">Shift Schedule</span>
+    </a>
+    <div class="mast-right">
+      <a class="mast-nav" href="index.html"><span class="arw">&larr;</span> The Pitch</a>
+      <span class="clock"><span class="dot" aria-hidden="true"></span><span class="clock-tag">BUILD BOARD · </span>T&minus;1 TO SHIFT 0001</span>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ===================== HERO / THE RULE ===================== -->
+  <section class="hero">
+    <div class="wrap">
+      <p class="hero-eyebrow">Pinned to the lab wall &nbsp;·&nbsp; <b>build board no. 001</b> &nbsp;·&nbsp; last torn off Jul 10</p>
+      <h1>The shift schedule, <span class="hit">tacked up before the first night.</span></h1>
+      <p class="lede">
+        This is the plan behind the pitch: how one person and a fleet of agents build a whole
+        research agency in parallel without tripping over each other. It comes down to a single rule.
+      </p>
+
+      <div class="rule-card">
+        <p class="kick">The one architectural rule</p>
+        <p class="rule-txt">Every lane talks only through Convex tables. The schema is the API.</p>
+        <p class="sub">
+          No lane ever calls another lane's code. Because the only shared file is <strong>schema.ts</strong>,
+          five workstreams can be built at once &mdash; by different people, or by different agents with
+          lane-scoped prompts &mdash; with <strong>zero merge conflicts</strong>. Each lane is testable in
+          isolation on fake seed rows, and the live dashboard falls out for free: the UI is just live queries
+          over the bus. Corollary &mdash; <strong>schema first</strong>: the first commit is the contract,
+          agreed before any lane starts.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- ===================== THE BUS / ORG CHART ===================== -->
+  <section id="bus">
+    <div class="wrap">
+      <p class="eyebrow">The architecture is the org chart</p>
+      <h2>Five lanes. One bus.</h2>
+      <p class="lede">Each workstream owns one directory in <span class="mono">src/</span> and one contract &mdash; the tables it reads and writes. They never touch. The Stage watches the whole bus and drops briefs onto it; the four backend lanes feed it.</p>
+
+      <div class="chart-scroll">
+        <div class="orgchart" role="img" aria-label="Org chart: the Stage reads the whole Convex bus and writes briefs; the Library, Brain, Lab, and Business lanes each read and write their own tables on the central Convex bus defined by schema.ts.">
+          <!-- the demo surface -->
+          <div class="node stage">
+            <div class="wsn">WS4 · src/stage/</div>
+            <div class="nm">The Stage</div>
+            <div class="role">reads the whole bus &nbsp;&middot;&nbsp; writes <span class="mono">briefs</span></div>
+          </div>
+
+          <div class="wire bi" aria-hidden="true"></div>
+
+          <!-- the spine -->
+          <div class="bus">
+            <div class="bus-label"><b>Convex</b> &mdash; the bus <span class="schema">schema.ts is the API contract</span></div>
+            <div class="bus-chips" aria-hidden="true">
+              <span class="chip">briefs</span>
+              <span class="chip">sources</span>
+              <span class="chip">hypotheses</span>
+              <span class="chip">experiments</span>
+              <span class="chip">experiment_events</span>
+              <span class="chip">verdicts</span>
+              <span class="chip">reports</span>
+              <span class="chip">deliverables</span>
+              <span class="chip">ledger</span>
+            </div>
+          </div>
+
+          <!-- the four feeder lanes -->
+          <div class="lanes">
+            <div class="lane lib">
+              <div class="card2">
+                <div class="wsn">WS2 · src/library/</div>
+                <div class="nm">The Library</div>
+                <div class="io">writes &rarr;</div>
+                <div class="row"><span class="chip w">sources</span></div>
+                <div class="io">reads &larr;</div>
+                <div class="row"><span class="chip r">briefs</span></div>
+              </div>
+            </div>
+            <div class="lane brain">
+              <div class="card2">
+                <div class="wsn">WS3 · src/brain/</div>
+                <div class="nm">The Brain</div>
+                <div class="io">writes &rarr;</div>
+                <div class="row"><span class="chip w">hypotheses</span><span class="chip w">experiments</span><span class="chip w">reports</span></div>
+                <div class="io">reads &larr;</div>
+                <div class="row"><span class="chip r">briefs</span><span class="chip r">sources</span><span class="chip r">verdicts</span></div>
+              </div>
+            </div>
+            <div class="lane lab">
+              <div class="card2">
+                <div class="wsn">WS1 · src/lab/</div>
+                <div class="nm">The Lab</div>
+                <div class="io">writes &rarr;</div>
+                <div class="row"><span class="chip w">experiment_events</span><span class="chip w">verdicts</span></div>
+                <div class="io">reads &larr;</div>
+                <div class="row"><span class="chip r">experiments</span></div>
+              </div>
+            </div>
+            <div class="lane biz">
+              <div class="card2">
+                <div class="wsn">WS5 · src/business/</div>
+                <div class="nm">The Business</div>
+                <div class="io">writes &rarr;</div>
+                <div class="row"><span class="chip w">deliverables</span></div>
+                <div class="io">reads &larr;</div>
+                <div class="row"><span class="chip r">reports</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="chart-cap">Every arrow is a table. <b>The Lab is the go/no-go gate</b> &mdash; and the smallest lane, the Business, is the first thing cut under time pressure.</p>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- ===================== STAGING TIMELINE ===================== -->
+  <section id="phases">
+    <div class="wrap">
+      <p class="eyebrow">The staging timeline</p>
+      <h2>Tonight to the Qualifier.</h2>
+      <p class="lede">Five phases, one gate. What ships tonight decides what gets built tomorrow &mdash; and everything from July to October is really one long dress rehearsal for October 3rd.</p>
+
+      <div class="timeline">
+
+        <!-- P0 -->
+        <div class="phase gate">
+          <span class="pin" aria-hidden="true"></span>
+          <div class="pmark"><span>P0 &middot; The gate &amp; the spine</span><span class="date">Tonight &middot; Jul 10</span><span class="now">You are here</span></div>
+          <h3>Prove the wow mechanism runs &mdash; or don't, honestly.</h3>
+          <ul>
+            <li><strong>schema.ts committed.</strong> The contract that unblocks every other lane.</li>
+            <li>The container image runs the <strong>drift-probe template</strong> end to end, streaming <span class="mono">experiment_events</span>.</li>
+            <li>The Stage renders a live chart from <strong>fake seeded events</strong> &mdash; proof the wow mechanism draws itself.</li>
+            <li>Boring-fatal checks: CF Containers on the account tier, GPT-5.6 key, Convex deploy, Linkup / ElevenLabs / Dodo keys, one full deploy so nothing is novel tomorrow.</li>
+          </ul>
+          <div class="gate-box">
+            <p class="glabel"><span class="diamond" aria-hidden="true"></span>Go / no-go &mdash; decided by midnight</p>
+            <p>The drift-probe container is the gate. Whether it streams a real experiment tonight decides which agency we demo tomorrow.</p>
+            <div class="branches">
+              <div class="branch pass">
+                <p class="bh">If it runs &rarr; Full agency</p>
+                <p>Real experiments replace the fake ones. The Lab proves what it reads.</p>
+              </div>
+              <div class="branch fail">
+                <p class="bh">If it doesn't &rarr; Retainer</p>
+                <p>Pivot to the <strong>Retainer</strong> build on the same spine &mdash; decided without guilt.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- P1 -->
+        <div class="phase">
+          <span class="pin" aria-hidden="true"></span>
+          <div class="pmark"><span>P1 &middot; The demo MVP</span><span class="date">Jul 11 &middot; 8 hours</span></div>
+          <h3>Buildathon day.</h3>
+          <p>Priority order, top to bottom: <strong>Brain-minimal</strong> (brief &rarr; sources &rarr; one hypothesis) &rarr; <strong>Lab live run</strong> &rarr; <strong>Stage polish</strong> &rarr; <strong>Dodo beat</strong> &rarr; podcast (stretch).</p>
+          <p>Exit criterion: <strong>the two-minute demo runs clean twice in a row</strong> &mdash; plus a pre-seeded week of reports for the memory-diff close.</p>
+        </div>
+
+        <!-- P2 -->
+        <div class="phase">
+          <span class="pin" aria-hidden="true"></span>
+          <div class="pmark"><span>P2 &middot; Make it real</span><span class="date">Jul 12 &ndash; 20</span></div>
+          <h3>Harden the rehearsal into a system.</h3>
+          <p>Auth and multi-user (or single-user, honestly), the nightly <strong>dream cron</strong> actually scheduled, morning-report email delivery, deeper repo intake, cost caps and retry hardening, and experiment templates #2 and #3 if they didn't make Saturday.</p>
+        </div>
+
+        <!-- P3 -->
+        <div class="phase camp">
+          <span class="pin" aria-hidden="true"></span>
+          <div class="pmark"><span class="camp-badge">Training camp</span><span>P3</span><span class="date">Jul 20 &rarr; Oct 3</span></div>
+          <h3>The agency dogfoods its way to the Fermi Qualifier.</h3>
+          <p>This is the phase everything else is for. The agency runs nightly on <strong>long-horizon-agents research</strong> &mdash; its subject matter <em>is</em> the Fermi Qualifier on <strong>Oct 3</strong>.</p>
+          <ul>
+            <li>Grow the template library: injection robustness, verifier gaming, compaction strategies.</li>
+            <li>Weekly, read the agency's own reports and <strong>promote the best findings into the Fermi prep notes.</strong></li>
+            <li>By October, its memory is three months of compounded, machine-verified field knowledge.</li>
+          </ul>
+          <p>The hackathon project quietly becomes the training-camp staff.</p>
+        </div>
+
+        <!-- P4 -->
+        <div class="phase">
+          <span class="pin" aria-hidden="true"></span>
+          <div class="pmark"><span>P4 &middot; Product decision</span><span class="date">Oct+</span></div>
+          <h3>Only after it has already earned its keep.</h3>
+          <p>Once P3 proves personal value: multi-tenant, real billing, launch the marketing site publicly, write the X thread. And if it never becomes a product &mdash; <strong>P3 already paid for it.</strong></p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- ===================== SCHEMA PINOUT ===================== -->
+  <section id="schema">
+    <div class="wrap">
+      <p class="eyebrow">The contract, v0</p>
+      <h2>Nine tables. That's the whole API.</h2>
+      <p class="lede">Read this like a pinout. If a lane isn't in the "written by" or "read by" column of a table, it can't see it &mdash; and that constraint is exactly what keeps five builders out of each other's way.</p>
+
+      <div class="table-scroll">
+        <table class="pinout">
+          <thead>
+            <tr><th scope="col">Table</th><th scope="col">Written by</th><th scope="col">Read by</th><th scope="col">Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="tname">briefs</td><td class="w">Stage</td><td class="r">Brain</td><td class="p">What the client asked for; repo URL if one was given.</td></tr>
+            <tr><td class="tname">sources</td><td class="w">Library</td><td class="r">Stage, Brain</td><td class="p">Paper / blog / thread cards &mdash; status, citations, links.</td></tr>
+            <tr><td class="tname">hypotheses</td><td class="w">Brain</td><td class="r">Stage, Lab</td><td class="p">Testable claims with provenance: which sources, which dream.</td></tr>
+            <tr><td class="tname">experiments</td><td class="w">Brain (dispatch)</td><td class="r">Lab, Stage</td><td class="p">Manifest: template id, params, budget cap, status.</td></tr>
+            <tr><td class="tname">experiment_events</td><td class="w">Lab</td><td class="r">Stage</td><td class="p">Per-step stream &mdash; step, metric, agent action. The live chart.</td></tr>
+            <tr><td class="tname">verdicts</td><td class="w">Lab</td><td class="r">Stage, Brain</td><td class="p">CONFIRMED / REFUTED plus artifact refs (chart data).</td></tr>
+            <tr><td class="tname">reports</td><td class="w">Brain</td><td class="r">Stage, Business</td><td class="p">Morning-report content; the day-N memory diff.</td></tr>
+            <tr><td class="tname">deliverables</td><td class="w">Business</td><td class="r">Stage</td><td class="p">Podcast audio refs, Dodo receipt refs.</td></tr>
+            <tr><td class="tname">ledger</td><td class="w">all lanes</td><td class="r">Stage</td><td class="p">Token / cost events per model tier. The cost meter.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="schema-cap">Corollary of the schema-first rule: this table ships as the <span class="mono">first</span> commit, before any lane opens its directory.</p>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- ===================== INTEGRATION ORDER ===================== -->
+  <section id="integration">
+    <div class="wrap">
+      <p class="eyebrow">Where things come together</p>
+      <h2>The join points, in order.</h2>
+      <p class="lede">The lanes build in parallel, but they meet in a truthful sequence. This numbering is the order the pieces snap together &mdash; each one depends on the one above it.</p>
+
+      <div class="joins">
+        <div class="join">
+          <div class="num">1</div>
+          <div>
+            <h4>Schema freeze <span class="when">P0 &middot; hour 0</span></h4>
+            <p>Everything downstream depends on it. Nothing else can start honestly until the contract is agreed.</p>
+          </div>
+        </div>
+        <div class="join">
+          <div class="num">2</div>
+          <div>
+            <h4>Fake-data demo <span class="when">P0</span></h4>
+            <p>The Stage over a seeded bus &mdash; no Brain or Lab needed yet. This is the <strong>rehearsal rig</strong> the whole demo is practiced on.</p>
+          </div>
+        </div>
+        <div class="join">
+          <div class="num">3</div>
+          <div>
+            <h4>Lab &harr; Stage <span class="when">P0 &middot; the gate</span></h4>
+            <p>Real <span class="mono">experiment_events</span> replace the fake ones and the chart draws itself. Clearing this join is what clears the gate.</p>
+          </div>
+        </div>
+        <div class="join risk">
+          <div class="num">4</div>
+          <div>
+            <h4>Brain &harr; everything <span class="when">P1 &middot; midday</span></h4>
+            <p><strong>The riskiest join.</strong> The Brain touches every table &mdash; land it before hour 5, or the demo doesn't close.</p>
+          </div>
+        </div>
+        <div class="join">
+          <div class="num">5</div>
+          <div>
+            <h4>Business bolt-on <span class="when">P1 &middot; late</span></h4>
+            <p>Reads <span class="mono">reports</span>, touches nothing else. Safe to add last, safe to cut first.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer>
+    <div class="wrap">
+      <div class="stack">
+        <span>Built on <b>Hermes</b></span><span class="sep">&middot;</span>
+        <span>GPT-5.6</span><span class="sep">&middot;</span>
+        <span>Convex</span><span class="sep">&middot;</span>
+        <span>Cloudflare</span><span class="sep">&middot;</span>
+        <span>Linkup</span><span class="sep">&middot;</span>
+        <span>ElevenLabs</span><span class="sep">&middot;</span>
+        <span>Dodo Payments</span>
+      </div>
+      <div class="foot-bottom">
+        <span>Build board for the World's Largest Hermes Buildathon &middot; San Francisco 2026</span>
+        <span>By Frank Walsh &middot; <a href="https://frankwalsh.tech">frankwalsh.tech</a></span>
+      </div>
+    </div>
+  </footer>
+
+</main>
+
+</html>
